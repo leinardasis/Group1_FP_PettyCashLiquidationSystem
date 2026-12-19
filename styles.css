@@ -1,0 +1,50 @@
+:root { --bg:#f4f6f9; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#1d4ed8; --danger:#b91c1c; --ok:#047857; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+.hidden { display:none !important; }
+.muted { color:var(--muted); font-size:.9rem; }
+.login { min-height:100vh; display:grid; place-items:center; padding:1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1.25rem; }
+.login-card { width:min(380px,100%); display:grid; gap:.8rem; }
+.login-card h1 { font-size:1.25rem; margin:0; }
+.topbar { display:flex; gap:1rem; align-items:center; justify-content:space-between; flex-wrap:wrap; background:#fff; border-bottom:1px solid var(--line); padding:.6rem 1.2rem; position:sticky; top:0; z-index:5; }
+nav { display:flex; gap:.25rem; flex-wrap:wrap; }
+nav button { border:0; background:none; padding:.5rem .8rem; border-radius:6px; cursor:pointer; font:inherit; }
+nav button.active, nav button:hover { background:#e8eefc; color:var(--brand); }
+main { max-width:1150px; margin:1.2rem auto; padding:0 1rem; display:grid; gap:1rem; }
+h2 { margin:0; font-size:1.2rem; }
+.toolbar { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+.toolbar .grow { flex:1; }
+input, select, textarea { font:inherit; padding:.5rem .6rem; border:1px solid #cbd5e1; border-radius:6px; width:100%; background:#fff; }
+.toolbar input, .toolbar select { width:auto; min-width:150px; }
+label { display:grid; gap:.25rem; font-size:.9rem; font-weight:600; }
+.btn { font:inherit; border:1px solid #cbd5e1; background:#fff; padding:.45rem .8rem; border-radius:6px; cursor:pointer; }
+.btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+.btn.danger { color:var(--danger); border-color:#fecaca; }
+.btn.small { padding:.2rem .55rem; font-size:.82rem; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; background:#fff; }
+th, td { text-align:left; padding:.55rem .7rem; border-bottom:1px solid var(--line); font-size:.9rem; white-space:nowrap; }
+th { background:#f9fafb; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+td.actions { display:flex; gap:.3rem; }
+.empty { padding:1.5rem; text-align:center; color:var(--muted); }
+.badge { padding:.12rem .55rem; border-radius:999px; font-size:.75rem; font-weight:600; background:#e5e7eb; }
+.badge.Pending { background:#fef3c7; color:#92400e; } .badge.Approved { background:#dbeafe; color:#1e40af; }
+.badge.Partially\ Liquidated { background:#ede9fe; color:#5b21b6; } .badge.Liquidated { background:#d1fae5; color:#065f46; }
+.badge.Reconciled { background:#064e3b; color:#fff; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+.stat b { display:block; font-size:1.5rem; margin-top:.2rem; }
+.modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.45); display:grid; place-items:center; padding:1rem; z-index:20; }
+.modal { background:#fff; border-radius:10px; width:min(520px,100%); max-height:92vh; overflow:auto; padding:1.2rem; display:grid; gap:.8rem; }
+.modal h3 { margin:0; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+.field-error { color:var(--danger); font-size:.8rem; font-weight:400; }
+input.invalid, select.invalid { border-color:var(--danger); }
+.alert { background:#fef2f2; color:var(--danger); border:1px solid #fecaca; padding:.6rem .8rem; border-radius:6px; font-size:.9rem; }
+.modal .footer { display:flex; justify-content:flex-end; gap:.5rem; }
+.toast { position:fixed; right:1rem; bottom:1rem; padding:.7rem 1rem; border-radius:8px; color:#fff; background:var(--ok); z-index:30; max-width:360px; }
+.toast.err { background:var(--danger); }
+.bar { height:8px; background:#e5e7eb; border-radius:99px; overflow:hidden; min-width:90px; } .bar i { display:block; height:100%; background:var(--brand); }
+@media (max-width:600px){ .row2 { grid-template-columns:1fr; } }
