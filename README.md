@@ -12,10 +12,10 @@ create / update / delete refreshes the tables immediately.
 | Name | Role | Main responsibility |
 |---|---|---|
 | Valeza, Reinwald Marone | **Group Leader** / Integrator | Repository owner, branch protection, PR reviews, final merge to `main` |
-| Asis, Leinard C. | Database Developer | Schema, seed data, DB connection and setup script |
-| De Osio, Ella P. | Backend Developer | REST API, validation rules, business logic (balance/status) |
-| Maranan, Coilin Roden E. | Frontend Developer | Login, dashboard, CRUD screens, search/filter UI |
-| Santiago, Rosmel N. | QA & Documentation | Automated tests, user manual, screenshots, project documentation |
+| Asis, Leinard C. | Frontend Developer & Documentation | Schema, seed data, DB connection and setup script |
+| De Osio, Ella P. | QA & Documentation | REST API, validation rules, business logic (balance/status) |
+| Maranan, Coilin Roden E. | QA & Product Owner | Login, dashboard, CRUD screens, search/filter UI |
+| Santiago, Rosmel N. | Database Developer and Backend Developer | Automated tests, user manual, screenshots, project documentation |
 
 > Roles are a suggested split; edit this table if your group divided the work differently.
 
