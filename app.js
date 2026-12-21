@@ -3,7 +3,10 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => Number(n).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const date = new Date();
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+};
 
 class ApiError extends Error { constructor(status, e) { super(e.message); this.status = status; this.code = e.code; this.fields = e.fields || {}; } }
 
@@ -39,31 +42,37 @@ function confirmBox(message, okLabel = 'Delete') {
 function formModal({ title, fields, values = {}, onSubmit }) {
   const input = (f) => {
     const v = values[f.name] ?? f.default ?? '';
-    if (f.type === 'select') return `<select name="${f.name}" ${f.disabled ? 'disabled' : ''}><option value="">-- select --</option>${f.options.map((o) => `<option value="${o.value}" ${String(o.value) === String(v) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
-    return `<input name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${f.step ? `step="${f.step}"` : ''} ${f.disabled ? 'disabled' : ''}>`;
+    const required = f.required ? 'required' : '';
+    const disabled = f.disabled ? 'disabled' : '';
+    const describedBy = `aria-describedby="err-${f.name}"`;
+    if (f.type === 'select') return `<select id="field-${f.name}" name="${f.name}" ${required} ${disabled} ${describedBy}><option value="">Choose an option</option>${f.options.map((o) => `<option value="${o.value}" ${String(o.value) === String(v) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+    return `<input id="field-${f.name}" name="${f.name}" type="${f.type || 'text'}" value="${esc(v)}" ${required} ${f.step ? `step="${f.step}"` : ''} ${f.type === 'number' ? 'min="0.01"' : ''} ${disabled} ${describedBy}>`;
   };
   $('#modal-root').innerHTML = `<div class="modal-bg"><form class="modal" novalidate><h3>${esc(title)}</h3>
     <div class="alert hidden" id="form-alert"></div>
-    ${fields.map((f) => `<label>${esc(f.label)}${f.required ? ' *' : ''}${input(f)}<span class="field-error" data-err="${f.name}"></span></label>`).join('')}
+    ${fields.map((f) => `<label for="field-${f.name}">${esc(f.label)}${f.required ? ' <span aria-hidden="true">*</span>' : ''}${input(f)}<span class="field-error" id="err-${f.name}" data-err="${f.name}"></span></label>`).join('')}
     <div class="footer"><button type="button" class="btn" id="f-cancel">Cancel</button><button class="btn primary" type="submit">Save</button></div></form></div>`;
   const form = $('#modal-root form');
+  form.querySelector('input:not(:disabled), select:not(:disabled)')?.focus();
   $('#f-cancel').onclick = closeModal;
   form.onsubmit = async (e) => {
     e.preventDefault();
     form.querySelectorAll('.field-error').forEach((x) => (x.textContent = ''));
     form.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
+    form.querySelectorAll('[aria-invalid="true"]').forEach((x) => x.removeAttribute('aria-invalid'));
     $('#form-alert').classList.add('hidden');
+    if (!form.reportValidity()) return;
     const data = {};
     fields.forEach((f) => { if (!f.disabled) data[f.name] = form.elements[f.name].value; else data[f.name] = values[f.name]; });
-    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    const btn = form.querySelector('button[type=submit]'); const originalLabel = btn.textContent; btn.disabled = true; btn.textContent = 'Saving...';
     try { await onSubmit(data); closeModal(); }
     catch (err) {
       Object.entries(err.fields || {}).forEach(([k, m]) => {
         const el = form.querySelector(`[data-err="${k}"]`); if (el) el.textContent = m;
-        if (form.elements[k]) form.elements[k].classList.add('invalid');
+        if (form.elements[k]) { form.elements[k].classList.add('invalid'); form.elements[k].setAttribute('aria-invalid', 'true'); }
       });
       const a = $('#form-alert'); a.textContent = err.message; a.classList.remove('hidden');
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; btn.textContent = originalLabel; }
   };
 }
 
@@ -79,7 +88,12 @@ const catOpts = () => state.categories.map((c) => ({ value: c.id, label: c.name 
 const qs = (o) => { const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v)); return p.toString() ? '?' + p : ''; };
 
 async function render() {
-  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+  document.querySelectorAll('#nav button').forEach((b) => {
+    const active = b.dataset.view === state.view;
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   try {
     await loadLookups();
     await views[state.view]();
@@ -239,6 +253,7 @@ $('#login-form').onsubmit = async (e) => {
 };
 $('#logout').onclick = async () => { await api('POST', '/auth/logout'); showLogin(); };
 $('#nav').onclick = (e) => { const b = e.target.closest('button'); if (b) { state.view = b.dataset.view; render(); } };
+$('.brand').onclick = (e) => { e.preventDefault(); state.view = 'dashboard'; render(); };
 
 (async () => {
   try { showApp(await api('GET', '/auth/me')); } catch { showLogin(); }
